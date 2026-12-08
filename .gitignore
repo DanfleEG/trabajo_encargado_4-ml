@@ -1,0 +1,10 @@
+~$*
+*.tmp
+.venv/
+datos/
+cache/
+.ipynb_checkpoints/
+__pycache__/
+.pytest_cache/
+.jrt/
+.mpl/
