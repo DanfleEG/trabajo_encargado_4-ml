@@ -21,6 +21,12 @@ def test_particiones():
     assert abs(len(tea) - len(te)) <= 1
 
 
+def test_variables_disponibles_al_reservar():
+    assert "required_car_parking_spaces" in POSTERIORES
+    assert not set(POSTERIORES) & set(VARIABLES)
+    assert {"deposit_type", "adr", "days_in_waiting_list", "total_of_special_requests"} <= set(VARIABLES)
+
+
 def test_pipeline_corre():
     tr, te = particion_temporal(D)
     m = Pipeline([("prep", preprocesador()), ("m", DecisionTreeClassifier(max_depth=4))])
