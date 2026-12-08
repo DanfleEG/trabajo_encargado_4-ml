@@ -30,7 +30,10 @@ SEMILLA = 42
 OBJETIVO = "is_canceled"
 
 # Se conocen solo después de la reserva (delatan la respuesta o se actualizan hasta el check-in).
-POSTERIORES = ["reservation_status", "reservation_status_date", "assigned_room_type", "booking_changes"]
+POSTERIORES = [
+    "reservation_status", "reservation_status_date", "assigned_room_type", "booking_changes",
+    "required_car_parking_spaces",  # Se registra al llegar: 0 cancelaciones entre 7 409 tras la limpieza.
+]
 
 CATEGORICAS = [
     "hotel", "meal", "country", "market_segment", "distribution_channel",
@@ -40,8 +43,7 @@ NUMERICAS = [
     "lead_time", "arrival_date_month", "arrival_date_week_number", "arrival_date_day_of_month",
     "stays_in_weekend_nights", "stays_in_week_nights", "adults", "children", "babies",
     "is_repeated_guest", "previous_cancellations", "previous_bookings_not_canceled",
-    "days_in_waiting_list", "adr", "required_car_parking_spaces", "total_of_special_requests",
-    "tiene_empresa",
+    "days_in_waiting_list", "adr", "total_of_special_requests", "tiene_empresa",
 ]
 VARIABLES = CATEGORICAS + NUMERICAS  # arrival_date_year queda fuera: solo sirve para partir en el tiempo
 
@@ -64,7 +66,7 @@ def preparar(df):
     """Aplica las decisiones de limpieza de la P1 y devuelve una copia lista para modelar.
 
     - Quita reservas sin huéspedes (0 adultos, 0 niños y 0 bebés).
-    - Quita adr negativo y adr > 1000 (un solo caso de 5 400 €, error de registro).
+    - Quita adr negativo y adr > 1000 (un solo extremo de 5 400 € sin verificar).
     - Conserva las filas repetidas: sin id de reserva pueden ser reservas reales de un grupo,
       y la P5 necesita el número real de reservas por fecha.
     - agent vacío -> "sin_agente"; company se reduce a tiene_empresa (94 % vacío).
