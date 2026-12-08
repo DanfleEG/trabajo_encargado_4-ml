@@ -1,0 +1,131 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[spanish]{babel}
+\usepackage{booktabs}
+
+% Usar el corte óptico de 12 pt para la negrita de Latin Modern.
+\DeclareFontShape{TU}{lmr}{bx}{n}
+  {<-> \UnicodeFontFile{lmroman12-bold}{\UnicodeFontTeXLigatures}}{}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\raggedbottom
+\renewcommand{\labelitemi}{\textbullet}
+
+\newcommand{\apartado}[1]{\par\medskip\noindent\textbf{#1}\par\nobreak}
+
+\begin{document}
+
+{\Large\bfseries Política de sobreventa para el hotel de ciudad y el resort\par}
+\smallskip
+Analizamos 119\,208 reservas con llegada entre 2015 y 2017 en dos hoteles de Portugal.
+Se canceló más de un tercio.
+
+\apartado{Decisión propuesta}
+Proponemos probar cupos diarios distintos por hotel con un modelo que prescinde del país.
+Empezaríamos en ciudad calculando el cupo a diario sin ponerlo a la venta, porque el modelo
+anticipó demasiadas cancelaciones. En el resort revisaríamos el pronóstico con datos recientes
+y ensayaríamos cupos acotados en fechas con habitaciones alternativas. Pediríamos garantías
+y enviaríamos recordatorios con criterios uniformes para reservas comparables.
+
+\apartado{Hallazgos}
+\begin{itemize}
+  \setlength{\itemsep}{3pt}
+  \setlength{\parsep}{0pt}
+  \setlength{\topsep}{2pt}
+  \item \textbf{Las cancelaciones pesan más en ciudad.}
+    Cancelaron 44\,198 reservas, el 37,1~\% del total. Desde 2015 hasta agosto de 2017,
+    la proporción fue del 41,8~\% en ciudad y del 27,8~\% en el resort. Entre enero y agosto
+    de 2017 llegó al 42,6~\% y al 30,8~\%, respectivamente. Esa diferencia justifica revisar
+    los cupos por separado.
+
+  \item \textbf{El pronóstico empieza al confirmar.}
+    Excluimos el estado final y su fecha, la habitación asignada, los cambios posteriores
+    y el estacionamiento registrado al llegar. Las 7\,409 reservas con estacionamiento
+    registrado se presentaron. Esa información haría parecer más fiable un pronóstico
+    que el equipo necesita antes de la llegada.
+
+  \item \textbf{LightGBM ordena mejor el riesgo futuro.}
+    Al entrenar con 2015--2016 y probar con 2017, puso la reserva cancelada por encima de
+    la que se presentó en cerca de 87 de cada 100 comparaciones entre ambas. El bosque
+    ganó al mezclar años al azar, con unas 95 de cada 100, y bajó a 85 ante llegadas
+    futuras. Mezclar años infla la expectativa de acierto para la temporada siguiente.
+
+  \item \textbf{La clientela cambió.}
+    De enero a agosto, entre 2016 y 2017, las agencias en línea ganaron peso en ambos hoteles.
+    La antelación mediana pasó de 71 a 87 días en ciudad y de 53 a 66 en el resort. La tarifa
+    mediana por noche subió a 110,40~€ y 86,25~€, respectivamente. Tanto la probabilidad de
+    cancelar como el costo de una habitación vacía pueden cambiar de una temporada a otra.
+
+  \item \textbf{La antelación y el canal ayudan a priorizar.}
+    También aportaron información el país registrado, los pedidos especiales y el tipo de
+    depósito. En la muestra de validación canceló el 52,2~\% de quienes reservaron con al menos
+    91 días de antelación, frente al 9,8~\% con hasta siete días. Revisaríamos la reconfirmación
+    de reservas lejanas y el registro de garantías. Una asociación con el depósito no demuestra
+    que exigirlo evite anulaciones.
+\end{itemize}
+
+\apartado{Cómo fijamos el cupo}
+En la simulación, una habitación vacía cuesta una tarifa diaria y una reubicación cuesta
+dos. Para cada fecha sumamos las probabilidades de cancelación, restamos el margen y
+redondeamos hacia abajo. Limitamos las ventas extra a las reservas que alcanzan el umbral
+de su hotel. El cupo de la tabla es un promedio de la prueba histórica y cambia noche a noche.
+Fijamos el umbral y el margen con llegadas de finales de 2016. En ciudad conviene revisar
+los bloques de grupo antes de abrir el cupo, porque varias habitaciones pueden liberarse
+o confirmarse juntas.
+
+\newpage
+\apartado{Política por hotel}
+\begingroup
+\renewcommand{\arraystretch}{1.12}
+\noindent
+\begin{tabular}{@{}p{4.6cm}p{5.77cm}p{5.77cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Hotel de ciudad} & \textbf{Resort} \\
+\midrule
+Umbral por reserva & 75,99~\% & 39,54~\% \\
+Margen que reservamos & 9 habitaciones & 3 habitaciones \\
+Cupo medio por noche & 37,83 habitaciones & 7,94 habitaciones \\
+Ahorro previsto & 930\,586~€ & −23\,339~€ \\
+Ahorro simulado en 2017 & 326\,003~€ & 80\,874~€ \\
+\addlinespace
+A quién pedir depósito & A bloqueos anticipados de grupos o agencias, según contrato. &
+A reservas en fechas de alta demanda, con una tarifa publicada. \\
+A quién contactar & A responsables de bloques sin confirmar y a titulares de reservas flexibles de riesgo alto. &
+A titulares de reservas flexibles de riesgo alto antes de revender en fechas de alta demanda. \\
+\bottomrule
+\end{tabular}
+\par
+\endgroup
+
+Comparamos cada ahorro con dejar todas las habitaciones sin revender, de enero a agosto de
+2017. El estimado usa las probabilidades y el simulado usa las cancelaciones observadas.
+La pérdida que pronostica el modelo para el resort, frente al ahorro de la simulación,
+muestra cuánto puede cambiar el resultado si las probabilidades se desvían. Haríamos un
+piloto antes de comprometer ese cupo.
+
+Por ejemplo, el 15 de julio de 2017 esperábamos 87,67 cancelaciones en ciudad y observamos 75.
+En el resort esperábamos 16,86 y observamos 28. La regla habría liberado 43 y 11
+habitaciones extra, respectivamente.
+
+\apartado{Uso de la nacionalidad}
+Al retirar el país registrado, el indicador que mide si se ordena bien el riesgo (AUC, con
+1 como mejor valor posible) bajó 0,0597 en ciudad y 0,0142 en el resort. En la comparación
+de umbrales por reserva, el costo simulado aumentó 74\,419~€ en ciudad y 13\,975~€ en el
+resort. Aceptamos esta merma al ordenar el riesgo. Condicionar el depósito al origen puede
+penalizar de forma desigual a clientes con reservas comparables. Definiríamos depósitos y
+contactos según la antelación, el contrato, el canal y el historial verificable.
+
+\apartado{Riesgos y próximos pasos}
+En ciudad, la tasa pronosticada fue del 55,9~\% y la observada del 42,6~\%. En el resort
+fueron 23,7~\% y 30,8~\%. El cupo simulado superó las cancelaciones en 19 fechas de ciudad
+y 4 del resort, de 243 por hotel. Recalibraríamos las probabilidades por hotel cada
+temporada y volveríamos a compararlas con las cancelaciones reales antes de aumentar el cupo.
+
+Durante el piloto registraríamos las reservas vigentes al decidir, la capacidad disponible,
+los huéspedes que siguen alojados y las alternativas de reubicación. Revisaríamos a diario
+el error del pronóstico y, cada semana, las habitaciones vacías, las reubicaciones y su costo.
+Ajustaríamos el cupo para bloques sin reconfirmar en ciudad y fines de semana de verano
+en el resort, cuando la tarifa y la disponibilidad de alternativas pueden cambiar.
+
+\end{document}
