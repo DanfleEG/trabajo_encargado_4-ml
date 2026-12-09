@@ -2,6 +2,8 @@
 \usepackage[margin=2cm]{geometry}
 \usepackage[spanish]{babel}
 \usepackage{booktabs}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
 
 % Usar el corte óptico de 12 pt para la negrita de Latin Modern.
 \DeclareFontShape{TU}{lmr}{bx}{n}
@@ -16,6 +18,7 @@
 
 \begin{document}
 
+\hypersetup{pageanchor=false}
 \begin{titlepage}
     \thispagestyle{empty}
     \centering
@@ -37,7 +40,9 @@
 
     {\bfseries\fontsize{16}{19}\selectfont POLÍTICA DE OVERBOOKING PARA DOS HOTELES:}\\[0.3cm]
     {\bfseries\fontsize{12.5}{15}\selectfont PREDICCIÓN DE CANCELACIONES CON MODELOS DE ENSAMBLE}\\[0.4cm]
-    {\large Trabajo Encargado 4 · Caso 1 · Informe ejecutivo}
+    {\large Trabajo Encargado 4 · Caso 1 · Informe ejecutivo}\\[0.6cm]
+    {\normalsize Notebook con el código y el análisis completo (\texttt{TE4\_Caso1.ipynb}):}\\[0.15cm]
+    {\small\href{https://drive.google.com/drive/folders/19Eua4OLJUcSVdvDgHrZfGyPUfhySFJ5v?usp=sharing}{\nolinkurl{https://drive.google.com/drive/folders/19Eua4OLJUcSVdvDgHrZfGyPUfhySFJ5v?usp=sharing}}}
 
     \vfill
 
@@ -56,6 +61,7 @@
     {\large La Molina, Perú}\\[0.15cm]
     {\large 2026}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 {\Large\bfseries Política de sobreventa para el hotel de ciudad y el resort\par}
 \smallskip
