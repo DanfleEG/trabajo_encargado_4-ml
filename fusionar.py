@@ -33,7 +33,8 @@ def extraer_codigo(fuente, imports):
         quitar = False
         if isinstance(nodo, (ast.Import, ast.ImportFrom)):
             modulo = nodo.module if isinstance(nodo, ast.ImportFrom) else ""
-            imports[modulo].update(ast.unparse(alias) for alias in nodo.names)
+            if modulo != "comun":
+                imports[modulo].update(ast.unparse(alias) for alias in nodo.names)
             quitar = True
         elif isinstance(nodo, ast.Assign):
             quitar = any(
@@ -61,20 +62,18 @@ def extraer_codigo(fuente, imports):
         fuente.replace("NUCLEOS_P4", "N_JOBS")
         .replace("n_jobs=6", "n_jobs=N_JOBS")
         .replace('"n_jobs": 6', '"n_jobs": N_JOBS')
-        .replace("preparar(cargar())", "p1")
     )
     return re.sub(r"\n{4,}", "\n\n\n", fuente).strip()
 
 
 def configuracion(imports):
-    imports[""].add("sys")
-    imports["pathlib"].add("Path")
+    imports[""].discard("sys")
     imports["time"].discard("perf_counter")
     imports["warnings"].add("filterwarnings")
-    imports["comun"].add("RAIZ")
+    imports["lightgbm.basic"].add("LGBMDeprecationWarning")
     lineas = [f"import {alias}" for alias in sorted(imports.pop(""))]
     for modulo, aliases in sorted(imports.items()):
-        if not aliases or modulo == "comun":
+        if not aliases:
             continue
         nombres = ", ".join(sorted(aliases))
         linea = f"from {modulo} import {nombres}"
@@ -83,21 +82,16 @@ def configuracion(imports):
             linea = f"from {modulo} import (\n{nombres}\n)"
         lineas.append(linea)
 
-    comunes = fill(
-        ", ".join(sorted(imports["comun"])) + ",",
-        width=96, initial_indent="    ", subsequent_indent="    ",
-    )
     bloques = [
-        "from time import perf_counter\n\ninicio_ejecucion = perf_counter()",
+        'import os\nfrom time import perf_counter\n\n'
+        'os.environ["PYTHONWARNINGS"] = "ignore"\n'
+        'inicio_ejecucion = perf_counter()',
         "\n".join(lineas),
-        'sys.path.insert(0, str(Path.cwd()))\n'
-        f'from comun import (\n{comunes}\n)',
         'N_JOBS = 6\n'
-        'np.random.seed(SEMILLA)\n'
-        'CARPETA_CACHE = RAIZ / "cache"\n'
-        'CARPETA_CACHE.mkdir(exist_ok=True)\n'
+        'filterwarnings("ignore", category=LGBMDeprecationWarning)\n'
         'filterwarnings(\n'
-        '    "ignore", message="The argument \'eval_set\' is deprecated", module=r"lightgbm[.]sklearn",\n'
+        '    "ignore", message=r"`sklearn[.]utils[.]parallel[.]delayed` should be used with",\n'
+        '    category=UserWarning, module=r"sklearn[.]utils[.]parallel",\n'
         ')',
     ]
     return codigo("\n\n".join(bloques))
@@ -163,7 +157,11 @@ def cierre(hay_p5):
 
 def fusionar(raiz=RAIZ):
     imports = defaultdict(set)
-    celdas, indice = [], []
+    comunes = extraer_codigo((raiz / "comun.py").read_text(encoding="utf-8"), imports)
+    comunes = comunes.replace("Path(__file__).resolve().parent", "Path.cwd()")
+    comunes += '\n\n\nnp.random.seed(SEMILLA)\nCARPETA_CACHE = RAIZ / "cache"\nCARPETA_CACHE.mkdir(exist_ok=True)'
+    celdas = [markdown('<a id="funciones-comunes"></a>\n\n## 0. Funciones comunes'), codigo(comunes)]
+    indice = ["- [0. Funciones comunes](#funciones-comunes)"]
     hay_p5 = (raiz / "partes" / PARTES[-1][0]).is_file()
     for numero, (archivo, titulo) in enumerate(PARTES, 1):
         ruta = raiz / "partes" / archivo
@@ -176,7 +174,7 @@ def fusionar(raiz=RAIZ):
         for celda in nbformat.read(ruta, as_version=4).cells:
             fuente = celda.source.strip()
             if celda.cell_type == "code":
-                fuente = extraer_codigo(fuente, imports)
+                fuente = extraer_codigo(fuente, imports).replace("preparar(cargar())", "p1")
                 fuente = fuente.replace(
                     'display(crudo[["hotel", "arrival_date_year", "lead_time", "deposit_type", OBJETIVO]].head(3))\n',
                     "",
@@ -184,6 +182,7 @@ def fusionar(raiz=RAIZ):
                 if fuente:
                     celdas.append(codigo(fuente))
             elif celda.cell_type == "markdown" and fuente:
+                fuente = fuente.replace("de `comun.py`", "definidas en [Funciones comunes](#funciones-comunes)")
                 fuente = re.sub(
                     r"El ajuste tarda [\d,]+ s frente a [\d,]+ s con todas las variables\.",
                     "El ajuste con `sqrt` evalúa menos cortes por nodo y tarda menos.",
@@ -208,7 +207,7 @@ def fusionar(raiz=RAIZ):
 
         **Fecha** {date.today():%d/%m/%Y}
 
-        Coloca `comun.py` junto al notebook y ejecuta todas las celdas en Jupyter o Colab desde esa carpeta. Si falta `datos/hotels.csv`, `cargar()` descarga el archivo.
+        Abre este notebook en Jupyter o Colab y ejecuta todas las celdas. El notebook incluye las funciones comunes y descarga el archivo desde TidyTuesday si falta `datos/hotels.csv`.
 
         En Colab, prepara la sesión con las versiones usadas en el caso. Ejecuta `%pip install scikit-learn==1.9.1 lightgbm==4.7.0` en una celda temporal y reinicia la sesión antes de ejecutar el análisis.
 
