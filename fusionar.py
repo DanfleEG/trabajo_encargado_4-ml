@@ -201,9 +201,13 @@ def fusionar(raiz=RAIZ):
     portada = markdown(f"""
         # Caso 1. Cancelaciones de hotel y modelos de ensamble
 
-        **Machine Learning · Profesora Solange Basualdo**
+        **Máquinas de Aprendizaje · Profesora Mag. Solange Basualdo Najera**
 
-        **Integrantes** [Integrantes]
+        **Integrantes**
+
+        - Danilo Estrella Guerra
+        - Jose Enmanuel Vargas Cespedes
+        - Bruno Candiotti Neyra
 
         **Fecha** {date.today():%d/%m/%Y}
 
